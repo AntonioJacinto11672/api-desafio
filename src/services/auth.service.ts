@@ -8,6 +8,7 @@ import { IUser } from "../models/User.model";
 export interface TokenPayload {
   userId: string;
   email: string;
+  role?: string;
 }
 
 export class AuthService {
@@ -22,12 +23,13 @@ export class AuthService {
     const senhaValida = await bcrypt.compare(credenciais.senha, usuario.senha);
     if (!senhaValida) return null;
 
-    const { senha: _senha, ...usuarioSemSenha } = usuario;
-    const token = jwt.sign(
-      { userId: usuario._id.toString(), email: usuario.email } as TokenPayload,
-      env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const { senha: _senha, ...usuarioSemSenha } = usuario as any;
+    const payload: TokenPayload = {
+      userId: usuario._id.toString(),
+      email: usuario.email,
+      role: (usuario as any).role,
+    };
+    const token = jwt.sign(payload, env.JWT_SECRET, { expiresIn: "7d" });
     return { usuario: usuarioSemSenha as IUser, token };
   }
 
